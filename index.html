@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food and Shelter Assistance Platform</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6faf7;color:#163222}
+header{background:#14633f;color:#fff;padding:2.5rem 1rem;text-align:center}
+main{max-width:46rem;margin:auto;padding:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+button{font:inherit;cursor:pointer;border:1px solid #14633f;border-radius:2rem;padding:.45rem 1.1rem;background:#fff;color:#14633f}
+button[aria-pressed=true]{background:#14633f;color:#fff}
+form{display:grid;gap:.6rem;margin:1.5rem 0}
+input{font:inherit;padding:.6rem;border:1px solid #9bbca9;border-radius:.4rem}
+li{background:#fff;border:1px solid #cfe1d6;border-radius:.5rem;padding:.7rem 1rem;margin:.5rem 0;list-style:none}
+ul{padding:0}
+small{color:#4d6b5a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Food and Shelter Assistance</h1>
+  <p>Connecting people in need with food and shelter.</p>
+</header>
+<main>
+  <nav id="tabs"></nav>
+  <h2 id="title"></h2>
+  <form id="form">
+    <input id="name" required placeholder="Name" aria-label="Name">
+    <input id="area" required placeholder="Area" aria-label="Area">
+    <input id="details" required aria-label="Details">
+    <button>Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p><small>Demo version: entries are saved only in your browser. Do not enter real personal details.</small></p>
+</main>
+<script>
+const modules={
+  'Donate food':'Food and quantity',
+  'Shelters':'Number of beds available',
+  'Request help':'What do you need?',
+  'Volunteers':'When are you free?'
+};
+const $=id=>document.getElementById(id);
+let current='Donate food',data={};
+try{data=JSON.parse(localStorage.getItem('foodshelter'))||{}}catch(e){}
+function show(){
+  $('title').textContent=current;
+  $('details').placeholder=modules[current];
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===current);
+  $('list').replaceChildren(...(data[current]||[]).map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+}
+for(const m of Object.keys(modules)){
+  const b=Object.assign(document.createElement('button'),{textContent:m});
+  b.onclick=()=>{current=m;$('form').reset();show()};
+  $('tabs').append(b);
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  (data[current]??=[]).push(`${$('name').value}, ${$('area').value}: ${$('details').value}`);
+  try{localStorage.setItem('foodshelter',JSON.stringify(data))}catch(e){}
+  e.target.reset();show();
+};
+show();
+</script>
+</body>
+</html>
